@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 import { db, postsTable, likesTable, savesTable, commentsTable } from "@workspace/db";
 import {
   CreatePostBody,
@@ -32,12 +32,12 @@ async function getPostWithInteractions(postId: number) {
   const [liked] = await db
     .select()
     .from(likesTable)
-    .where(eq(likesTable.postId, postId) && eq(likesTable.sessionId, SESSION_ID));
+    .where(and(eq(likesTable.postId, postId), eq(likesTable.sessionId, SESSION_ID)));
 
   const [saved] = await db
     .select()
     .from(savesTable)
-    .where(eq(savesTable.postId, postId) && eq(savesTable.sessionId, SESSION_ID));
+    .where(and(eq(savesTable.postId, postId), eq(savesTable.sessionId, SESSION_ID)));
 
   return {
     ...post,
@@ -167,7 +167,7 @@ router.post("/posts/:id/like", async (req, res): Promise<void> => {
   const [existing] = await db
     .select()
     .from(likesTable)
-    .where(eq(likesTable.postId, params.data.id) && eq(likesTable.sessionId, SESSION_ID));
+    .where(and(eq(likesTable.postId, params.data.id), eq(likesTable.sessionId, SESSION_ID)));
 
   let liked: boolean;
 
@@ -203,7 +203,7 @@ router.post("/posts/:id/save", async (req, res): Promise<void> => {
   const [existing] = await db
     .select()
     .from(savesTable)
-    .where(eq(savesTable.postId, params.data.id) && eq(savesTable.sessionId, SESSION_ID));
+    .where(and(eq(savesTable.postId, params.data.id), eq(savesTable.sessionId, SESSION_ID)));
 
   let saved: boolean;
 
